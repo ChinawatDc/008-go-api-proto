@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package orgchart.v1;
+
+option go_package = "github.com/ChinawatDc/go-api-proto/gen/go/orgchart/v1;orgchartv1";
+
+// ---------------------------
+// Common Types
+// ---------------------------
+message Pagination {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message PageInfo {
+  int32 page = 1;
+  int32 page_size = 2;
+  int64 total = 3;
+}
+
+// ---------------------------
+// Domain Types (Example: Org Chart)
+// ---------------------------
+enum PositionLevel {
+  POSITION_LEVEL_UNSPECIFIED = 0;
+  POSITION_LEVEL_TOP = 1;
+  POSITION_LEVEL_MIDDLE = 2;
+  POSITION_LEVEL_STAFF = 3;
+}
+
+message OrganizationNode {
+  // แนะนำ: ใช้ int64 ถ้า map กับ DB id/row_id
+  int64 row_id = 1;
+
+  // ตัวอย่าง field ที่พบบ่อยในผังองค์กร
+  int64 position_id = 2;
+  string positions_name = 3;
+
+  // โครงสร้างต้นไม้
+  int64 upper_id = 4;
+
+  // ตัวอย่างข้อมูลเพิ่มเติม
+  string employee_name = 5;
+  PositionLevel level = 6;
+
+  // children เป็น repeated message เพื่อ represent tree
+  repeated OrganizationNode children = 7;
+}
+
+// ---------------------------
+// Requests / Responses (Proto only)
+// ---------------------------
+message GetOrganizationRequest {
+  int64 row_id = 1;
+}
+
+message GetOrganizationResponse {
+  OrganizationNode data = 1;
+}
+
+message ListOrganizationsRequest {
+  Pagination pagination = 1;
+}
+
+message ListOrganizationsResponse {
+  repeated OrganizationNode data = 1;
+  PageInfo page_info = 2;
+}
